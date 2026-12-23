@@ -389,7 +389,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 防报错的本地存储读写
     function safeGet(k, def) {
       try { var v = window.localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; }
     }
@@ -400,7 +399,6 @@
       try { var r = JSON.parse(str); return Array.isArray(r) ? r : def; } catch (e) { return def; }
     }
 
-    // 防报错的 PWA 初始化（不兼容时静默跳过）
     try {
       var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23b91c1c'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='260' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E%E5%8A%A9%3C/text%3E%3C/svg%3E";
       var manifest = {
@@ -822,17 +820,24 @@
         "END:VEVENT","END:VCALENDAR"
       ].join("\r\n");
 
+      var triggered = false;
       try {
-        var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a"); a.href = url; a.download = "日程提醒.ics";
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
-      } catch (e) { toast("当前浏览器不支持直接导出日历"); return; }
+        var a = document.createElement("a");
+        a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+        a.download = "reminder.ics";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        triggered = true;
+      } catch (e) {}
+
+      if (!triggered) {
+        copyText(ics, "独立窗口拦截了下载，已复制日程文本");
+      }
 
       if (sourceType === "fu") { var fi = followups.find(function(x) { return x.id === id; }); if (fi) fi.calAdded = true; saveData(); renderFollowups(); }
       if (sourceType === "todo") { var ti = todos.find(function(x) { return x.id === id; }); if (ti) ti.calAdded = true; saveData(); renderTodos(); }
-      toast("已生成日程，请用华为日历打开保存");
+      toast("已触发日程导出，若未弹下载请切回浏览器或粘贴文本");
     }
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
