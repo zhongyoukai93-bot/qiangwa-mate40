@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>随身助理 · Mate 40 版</title>
+  <meta name="theme-color" content="#b91c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="随身助理" />
+  <link id="manifest-link" rel="manifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23b91c1c'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='88' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E助%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #fef2f2;
+      --card: #ffffff;
+      --primary: #b91c1c;
+      --primary-light: #fee2e2;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fecaca;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ok: #047857;
+      --ok-bg: #d1fae5;
+      --cal: #1d4ed8;
+      --cal-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+    header {
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(185, 28, 28, 0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; }
+    .h-btn {
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 8px;
+      padding: 7px 11px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 12px; }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #fee2e2;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #fecaca;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 9px 4px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; color: #7f1d1d; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(185,28,28,0.14); }
+
+    .workspace { display: block; }
+    .panel { display: none; }
+    .panel.mobile-show { display: block; }
+
+    @media (min-width: 820px) {
+      .mobile-tabs { display: none; }
+      .workspace {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr 0.95fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .panel { display: block !important; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(185,28,28,0.06);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 700; color: #7f1d1d; }
+    .link-btn {
+      background: none; border: none; color: var(--primary);
+      font-size: 13px; font-weight: 500; padding: 4px 6px; cursor: pointer; white-space: nowrap;
+    }
+    textarea, input[type="text"], input[type="datetime-local"] {
+      width: 100%; border: 1px solid #f3b8b8; border-radius: 8px; padding: 9px 10px;
+      font-size: 15px; line-height: 1.45; font-family: inherit; outline: none; color: var(--text);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(185,28,28,0.12); }
+    .stack-gap { display: flex; flex-direction: column; gap: 8px; }
+    .input-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid #f3b8b8; background: #fff; color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+
+    .filters { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid #fecaca; background: #fff5f5; color: #7f1d1d;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
+
+    .list { display: flex; flex-direction: column; gap: 7px; }
+    .item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 10px;
+      border: 1px solid #fee2e2; border-radius: 10px; background: #fff;
+    }
+    .item.done { opacity: 0.55; background: #faf5f5; }
+    .item.done .item-text { text-decoration: line-through; }
+    .chk { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; margin-top: 2px; }
+    .item-body { flex: 1; min-width: 0; }
+    .item-text { font-size: 15px; color: var(--text); word-break: break-word; line-height: 1.4; }
+    .item-title-btn {
+      background: none; border: none; padding: 0; text-align: left; cursor: pointer;
+      font-size: 15px; font-weight: 700; color: #7f1d1d; display: inline;
+    }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .inline-tag {
+      display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      font-weight: 600; margin-right: 4px; vertical-align: 1px;
+    }
+    .tag-urgent { background: var(--danger-bg); color: var(--danger); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-normal { background: var(--primary-light); color: var(--primary); }
+    .tag-cal-on { background: var(--cal-bg); color: var(--cal); }
+    .inline-time { font-size: 12px; color: var(--muted); margin-left: 5px; white-space: nowrap; }
+
+    .item-ops { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 154px; }
+    .mini-btn {
+      font-size: 12px; padding: 4px 7px; border-radius: 6px; border: 1px solid #fecaca;
+      background: #fff5f5; color: var(--text); cursor: pointer; white-space: nowrap;
+    }
+    .mini-btn.edit { border-color: #d1d5db; background: #f3f4f6; color: #1f2937; font-weight: 500; }
+    .mini-btn.copy { border-color: #fca5a5; background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .mini-btn.cal { border-color: #bfdbfe; background: var(--cal-bg); color: var(--cal); font-weight: 500; }
+    .mini-btn.next { border-color: #fde68a; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+    .mini-btn.deal { border-color: #6ee7b7; background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+    .mini-btn.wx { border-color: #6ee7b7; background: var(--ok-bg); color: var(--ok); }
+    .mini-btn.del { color: var(--danger); border-color: #fca5a5; background: var(--danger-bg); }
+
+    .content-box, .history-box {
+      margin-top: 7px; padding: 8px 10px; background: #fff5f5; border-radius: 8px;
+      border: 1px solid #fecaca; font-size: 14px; color: #1f2937;
+      white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+    }
+    .history-box { border-style: dashed; border-color: #fca5a5; font-size: 12px; color: #374151; }
+    .history-row { padding: 2px 0; border-bottom: 1px solid #fee2e2; }
+    .history-row:last-child { border-bottom: none; }
+
+    .search-input { width: 150px; padding: 5px 9px; border: 1px solid #f3b8b8; border-radius: 8px; font-size: 13px; outline: none; }
+    .search-input:focus { border-color: var(--primary); }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid #fecaca; }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; color: #7f1d1d; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 0; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #7f1d1d; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+    }
+    .toast.show { opacity: 0.96; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">助</div>
+      <div>
+        <div class="brand-title">随身助理</div>
+        <div class="brand-sub" id="clock"></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="h-btn" onclick="openBackup()">备份</button>
+      <button class="h-btn" onclick="openWx()">微信设置</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="mobile-tabs">
+      <button class="tab-btn active" id="tab-followup" onclick="switchTab('followup')">重点跟进 (<span id="fu-count">0</span>)</button>
+      <button class="tab-btn" id="tab-todo" onclick="switchTab('todo')">待办提醒 (<span id="todo-count">0</span>)</button>
+      <button class="tab-btn" id="tab-info" onclick="switchTab('info')">重要信息 (<span id="info-count">0</span>)</button>
+    </div>
+
+    <div class="workspace">
+      <!-- 1. 重点跟进 -->
+      <section class="panel mobile-show" id="panel-followup">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">重点跟进 · 持续盯盘</span>
+            <button class="link-btn" onclick="fillFuDemo()">填入示例</button>
+          </div>
+          <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天上午联系确认项目进程，B客户 下周二核对报价"></textarea>
+          <div class="input-foot">
+            <span class="hint">支持随时编辑 · 成交直接删单</span>
+            <div class="btn-group">
+              <button class="btn" onclick="document.getElementById('fu-input').value=''">清空</button>
+              <button class="btn btn-primary" onclick="addFollowups()">加入跟进</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <div class="pills">
+              <button class="pill active" onclick="setFuFilter('all', this)">全部</button>
+              <button class="pill" onclick="setFuFilter('today', this)">今天/已到期</button>
+              <button class="pill" onclick="setFuFilter('uncal', this)">未设日历</button>
+            </div>
+          </div>
+          <div class="list" id="fu-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. 待办提醒 -->
+      <section class="panel" id="panel-todo">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">待办速记 · 口水话拆解</span>
+            <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
+          </div>
+          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：10分钟之后给客户打电话，半小时后回电"></textarea>
+          <div class="input-foot">
+            <span class="hint">点「日历」导入系统日历强提醒</span>
+            <div class="btn-group">
+              <button class="btn" onclick="document.getElementById('todo-input').value=''">清空</button>
+              <button class="btn btn-primary" onclick="parseAndAddTodos()">一键拆解</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <div class="pills">
+              <button class="pill active" onclick="setFilter('all', this)">全部</button>
+              <button class="pill" onclick="setFilter('urgent', this)">紧急</button>
+              <button class="pill" onclick="setFilter('pending', this)">待跟进</button>
+              <button class="pill" onclick="setFilter('done', this)">已完成</button>
+            </div>
+            <button class="link-btn" onclick="clearDone()">清空已完成</button>
+          </div>
+          <div class="list" id="todo-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. 重要信息（名称 + 内容） -->
+      <section class="panel" id="panel-info">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">重要信息 · 名称与内容</span>
+            <button class="link-btn" onclick="fillInfoDemo()">填入示例</button>
+          </div>
+          <div class="stack-gap">
+            <input id="info-title-input" type="text" placeholder="名称（如：产品质保、报价底线）" />
+            <textarea id="info-content-input" placeholder="内容（如：直流水泵质保18个月，离网控制器质保24个月）"></textarea>
+          </div>
+          <div class="input-foot">
+            <span class="hint">支持空格多词搜索 · 点名称看内容</span>
+            <div class="btn-group">
+              <button class="btn" onclick="clearInfoInputs()">清空</button>
+              <button class="btn btn-primary" onclick="addInfoItem()">存入信息</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">重要信息库 (<span id="info-count-2">0</span>)</span>
+            <input id="info-search" class="search-input" type="text" placeholder="搜质保 / 报价..." oninput="renderInfos()" />
+          </div>
+          <div class="list" id="info-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 统一编辑弹窗 -->
+  <div class="modal-mask" id="edit-modal">
+    <div class="modal">
+      <h3 id="edit-modal-title">编辑内容</h3>
+      <div class="field" id="edit-title-wrap">
+        <label id="edit-title-label">名称 / 标题</label>
+        <input id="edit-title-input" type="text" />
+      </div>
+      <div class="field">
+        <label id="edit-content-label">详细内容</label>
+        <textarea id="edit-content-input" style="min-height:110px;"></textarea>
+      </div>
+      <div class="field" id="edit-extra-wrap" style="display:none;">
+        <label id="edit-extra-label">附加信息</label>
+        <input id="edit-extra-input" type="text" />
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('edit-modal')">取消</button>
+        <button class="btn btn-primary" onclick="saveEditModal()">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已联系·定下次弹窗 -->
+  <div class="modal-mask" id="next-modal">
+    <div class="modal">
+      <h3>已联系 · 预约下次跟进</h3>
+      <div class="field">
+        <label>本次沟通结果 / 进程摘要</label>
+        <input id="next-note" type="text" placeholder="例：客户说下月初定预算，先发参数表" />
+      </div>
+      <div class="field">
+        <label>快捷定下次时间</label>
+        <div class="preset-row">
+          <button class="pill" type="button" onclick="applyPreset(3)">3天后</button>
+          <button class="pill" type="button" onclick="applyPreset(7)">下周(7天)</button>
+          <button class="pill" type="button" onclick="applyPreset('nextMonth1')">下月初1号</button>
+        </div>
+        <input id="next-dt" type="datetime-local" />
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('next-modal')">取消</button>
+        <button class="btn btn-primary" onclick="saveNextFollowup()">保存并重置日历状态</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信推送弹窗 -->
+  <div class="modal-mask" id="wx-modal">
+    <div class="modal">
+      <h3>PushPlus 微信推送设置</h3>
+      <div class="field">
+        <label>个人 Token（需自行在 PushPlus 实名认证后填入）</label>
+        <input id="wx-token" type="text" placeholder="粘贴你的个人 Token" />
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('wx-modal')">取消</button>
+        <button class="btn" onclick="testWx()">测试推送</button>
+        <button class="btn btn-primary" onclick="saveWx()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 备份弹窗 -->
+  <div class="modal-mask" id="backup-modal">
+    <div class="modal">
+      <h3>数据备份与恢复</h3>
+      <div class="field">
+        <label>复制存微信收藏，或粘贴后点恢复</label>
+        <textarea id="backup-text" style="min-height:140px;font-size:13px;"></textarea>
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('backup-modal')">关闭</button>
+        <button class="btn" onclick="copyBackup()">复制备份</button>
+        <button class="btn btn-primary" onclick="restoreBackup()">恢复数据</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function initPWA() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23b91c1c'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='260' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E%E5%8A%A9%3C/text%3E%3C/svg%3E";
+      const manifest = {
+        name: "随身助理", short_name: "随身助理", start_url: location.href,
+        display: "standalone", background_color: "#fef2f2", theme_color: "#b91c1c",
+        icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      document.getElementById("manifest-link").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+    })();
+
+    const KEYS = {
+      followups: "hw_mate40_followups_v1",
+      todos: "hw_mate40_todos_v1",
+      infos: "hw_mate40_infos_v1",
+      token: "hw_mate40_wx_token",
+      inited: "hw_mate40_init_v1"
+    };
+
+    let currentFilter = "all";
+    let currentFuFilter = "all";
+    let activeFuId = null;
+    let editCtx = null;
+    let expandedLogs = {};
+    let expandedInfos = {};
+
+    let followups = JSON.parse(localStorage.getItem(KEYS.followups) || "[]");
+    let todos = JSON.parse(localStorage.getItem(KEYS.todos) || "[]");
+    let infos = JSON.parse(localStorage.getItem(KEYS.infos) || "[]");
+
+    if (!followups.length && !todos.length && !infos.length && !localStorage.getItem(KEYS.inited)) {
+      const tomorrow = new Date(Date.now() + 86400000);
+      tomorrow.setHours(9, 30, 0, 0);
+      followups = [{
+        id: Date.now() + 1,
+        customer: "A客户",
+        goal: "联系确认项目进程，并定下次跟进时间",
+        nextAt: toLocalInputValue(tomorrow),
+        calAdded: false,
+        logs: [{ time: "建档", note: "重点客户，成交前持续跟进" }]
+      }];
+      todos = [{
+        id: Date.now() + 2,
+        text: "10分钟之后给客户回电话确认报价",
+        time: "10分钟之后",
+        level: "urgent",
+        done: false,
+        calAdded: false
+      }];
+      infos = [{
+        id: Date.now() + 3,
+        tag: "质保",
+        title: "产品质保说明",
+        text: "示例：主机质保24个月，易损配件质保12个月，人为损坏及进水不在质保范围内",
+        time: "示例"
+      }];
+      localStorage.setItem(KEYS.inited, "1");
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(KEYS.followups, JSON.stringify(followups));
+      localStorage.setItem(KEYS.todos, JSON.stringify(todos));
+      localStorage.setItem(KEYS.infos, JSON.stringify(infos));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    function updateClock() {
+      const d = new Date();
+      const wk = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+      document.getElementById("clock").textContent =
+        `${d.getMonth()+1}月${d.getDate()}日 ${wk} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    }
+    updateClock(); setInterval(updateClock, 30000);
+
+    function switchTab(t) {
+      ["followup", "todo", "info"].forEach(k => {
+        document.getElementById("panel-" + k).classList.toggle("mobile-show", k === t);
+        document.getElementById("tab-" + k).classList.toggle("active", k === t);
+      });
+    }
+    function splitText(raw) { return raw.split(/[，,；;\n]+/).map(s => s.trim()).filter(Boolean); }
+    function toLocalInputValue(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function formatFriendlyTime(isoStr) {
+      if (!isoStr) return "待定时间";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function copyText(text, label = "已复制内容") {
+      if (!text) return toast("没有可复制的内容");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast(label); } catch (e) { toast("复制失败"); }
+      document.body.removeChild(ta);
+    }
+
+    // 统一编辑弹窗
+    function openEditModal(type, id) {
+      editCtx = { type, id };
+      const titleWrap = document.getElementById("edit-title-wrap");
+      const extraWrap = document.getElementById("edit-extra-wrap");
+      titleWrap.style.display = "block";
+      extraWrap.style.display = "none";
+
+      if (type === "followup") {
+        const item = followups.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑重点跟进";
+        document.getElementById("edit-title-label").textContent = "客户 / 标题";
+        document.getElementById("edit-title-input").value = item.customer || "";
+        document.getElementById("edit-content-label").textContent = "跟进目标 / 内容";
+        document.getElementById("edit-content-input").value = item.goal || "";
+        extraWrap.style.display = "block";
+        document.getElementById("edit-extra-label").textContent = "下次联系时间";
+        document.getElementById("edit-extra-input").value = item.nextAt || "";
+      } else if (type === "todo") {
+        const item = todos.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑待办提醒";
+        titleWrap.style.display = "none";
+        document.getElementById("edit-content-label").textContent = "待办内容";
+        document.getElementById("edit-content-input").value = item.text || "";
+        extraWrap.style.display = "block";
+        document.getElementById("edit-extra-label").textContent = "时间提示（如：10分钟之后、今天 14:00）";
+        document.getElementById("edit-extra-input").value = item.time || "";
+      } else if (type === "info") {
+        const item = infos.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑重要信息";
+        document.getElementById("edit-title-label").textContent = "名称（如：产品质保）";
+        document.getElementById("edit-title-input").value = item.title || "";
+        document.getElementById("edit-content-label").textContent = "详细内容（方便直接复制发客户）";
+        document.getElementById("edit-content-input").value = item.text || "";
+      }
+      document.getElementById("edit-modal").classList.add("show");
+    }
+
+    function saveEditModal() {
+      if (!editCtx) return;
+      const { type, id } = editCtx;
+      const titleVal = document.getElementById("edit-title-input").value.trim();
+      const contentVal = document.getElementById("edit-content-input").value.trim();
+      const extraVal = document.getElementById("edit-extra-input").value.trim();
+
+      if (type === "followup") {
+        const item = followups.find(x => x.id === id);
+        if (!item) return;
+        if (titleVal) item.customer = titleVal;
+        if (contentVal) item.goal = contentVal;
+        if (extraVal !== item.nextAt) {
+          item.nextAt = extraVal;
+          item.calAdded = false;
+        }
+        saveData(); renderFollowups();
+      } else if (type === "todo") {
+        const item = todos.find(x => x.id === id);
+        if (!item) return;
+        if (contentVal) item.text = contentVal;
+        item.time = extraVal;
+        item.calAdded = false;
+        saveData(); renderTodos();
+      } else if (type === "info") {
+        const item = infos.find(x => x.id === id);
+        if (!item) return;
+        item.title = titleVal || "重要信息";
+        item.text = contentVal;
+        item.tag = detectInfoTag(item.title + " " + item.text);
+        saveData(); renderInfos();
+      }
+      closeModal("edit-modal");
+      toast("已保存修改");
+    }
+
+    // 重点跟进
+    function fillFuDemo() {
+      document.getElementById("fu-input").value = "A客户 明天上午联系确认项目进程，B客户 下周二核对报价";
+    }
+    function addFollowups() {
+      const raw = document.getElementById("fu-input").value.trim();
+      if (!raw) return toast("先输入客户跟进内容");
+      const parts = splitText(raw);
+      const def = new Date(Date.now() + 86400000); def.setHours(9, 30, 0, 0);
+      parts.forEach((p, i) => {
+        const whoMatch = p.match(/^([A-Za-z0-9一-龥]{1,10}(客户|公司|总|姐|哥|项目)?)/);
+        const customer = whoMatch ? whoMatch[0] : `客户${i + 1}`;
+        followups.unshift({
+          id: Date.now() + i,
+          customer,
+          goal: p,
+          nextAt: toLocalInputValue(def),
+          calAdded: false,
+          logs: [{ time: formatFriendlyTime(new Date().toISOString()), note: "新建跟进" }]
+        });
+      });
+      document.getElementById("fu-input").value = "";
+      saveData(); renderFollowups();
+      toast(`已加入 ${parts.length} 条重点跟进`);
+    }
+    function setFuFilter(f, btn) {
+      currentFuFilter = f;
+      btn.parentElement.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFollowups();
+    }
+    function openNextModal(id) {
+      activeFuId = id;
+      const item = followups.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("next-note").value = "";
+      const def = new Date(Date.now() + 7 * 86400000); def.setHours(9, 30, 0, 0);
+      document.getElementById("next-dt").value = item.nextAt || toLocalInputValue(def);
+      document.getElementById("next-modal").classList.add("show");
+    }
+    function applyPreset(mode) {
+      const d = new Date();
+      if (mode === "nextMonth1") {
+        d.setMonth(d.getMonth() + 1, 1);
+        d.setHours(9, 30, 0, 0);
+      } else {
+        d.setDate(d.getDate() + Number(mode));
+        d.setHours(9, 30, 0, 0);
+      }
+      document.getElementById("next-dt").value = toLocalInputValue(d);
+    }
+    function saveNextFollowup() {
+      const item = followups.find(x => x.id === activeFuId);
+      if (!item) return;
+      const note = document.getElementById("next-note").value.trim() || "已联系，预约下次跟进";
+      const nextAt = document.getElementById("next-dt").value;
+      item.logs.unshift({ time: formatFriendlyTime(new Date().toISOString()), note: `${note} → 下次 ${formatFriendlyTime(nextAt)}` });
+      if (nextAt) item.nextAt = nextAt;
+      item.calAdded = false;
+      saveData(); closeModal("next-modal"); renderFollowups();
+      toast("已更新下次跟进，记得点「日历」设强提醒");
+    }
+    function closeDeal(id) {
+      followups = followups.filter(x => x.id !== id);
+      saveData(); renderFollowups();
+      toast("恭喜成交，已移除该跟进");
+    }
+    function toggleLogs(id) {
+      expandedLogs[id] = !expandedLogs[id];
+      renderFollowups();
+    }
+    function renderFollowups() {
+      document.getElementById("fu-count").textContent = followups.length;
+      const now = new Date();
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      let rows = followups.slice().sort((a, b) => new Date(a.nextAt || "9999") - new Date(b.nextAt || "9999"));
+      if (currentFuFilter === "today") rows = rows.filter(x => x.nextAt && new Date(x.nextAt) <= endOfToday);
+      else if (currentFuFilter === "uncal") rows = rows.filter(x => !x.calAdded);
+
+      const list = document.getElementById("fu-list");
+      if (!rows.length) { list.innerHTML = `<div class="empty">暂无重点跟进客户</div>`; return; }
+
+      list.innerHTML = rows.map(x => {
+        const isOpen = !!expandedLogs[x.id];
+        const logsHtml = isOpen
+          ? `<div class="history-box">${x.logs.map(l => `<div class="history-row">${escapeHtml(l.time)}：${escapeHtml(l.note)}</div>`).join("")}</div>`
+          : "";
+        return `
+          <div class="item">
+            <div class="item-body">
+              <div class="item-text">
+                <span class="inline-tag tag-warn">${escapeHtml(x.customer)}</span>
+                <span class="inline-tag ${x.calAdded ? "tag-cal-on" 
